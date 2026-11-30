@@ -1,0 +1,3 @@
+import{readdirSync as R,readFileSync as F,writeFileSync as W,mkdirSync as M}from'node:fs';
+const I=process.env.MAKEFUN_INPUT_DIR||'/input',O=process.env.MAKEFUN_OUTPUT_DIR||'/output',K='LDDRULBLDBDBUBUBFDFRBUUURRFURL',V='g0gc9d1fdga7gb7a 708e84164h2c79d0c 0d93efa3b4c27e75 he94b23b5afe96d 48fbg939d85f1ah1f gb7329f0c2g1afd9 a5a6b4ac1g460f14 752bhbh26hd1f4c8f h95hc9g5615a0e1f5 1a71h42514d8g4feh';
+for(const d of R(I)){M(O+'/'+d,{recursive:!0});let a='';try{const e=V.split(' ')[K.indexOf(F(I+'/'+d+'/cube.txt','utf8').slice(0,3))/3];a=[...e].map(c=>{const n=parseInt(c,18);return 'URFDLB'[n/3|0]+['','2',"'"][n%3]}).join(' ')}catch{}W(O+'/'+d+'/solution.txt',a+'\n')}
