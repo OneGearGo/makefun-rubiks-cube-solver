@@ -95,15 +95,31 @@ for (const id of readdirSync(I).sort()) {
   const job: Job = { id, cube, text, best: null };
 jobs.push(job);
 }
-tier(jobs, 21, 1000000, 2000000);
-tier(jobs, 18, 400000, 1100000);
-const hard = jobs.filter((j) => j.best === null || j.best.length > 18);
-tier(hard, 19, 400000, 300000);
-tier(hard.filter((j) => j.best === null || j.best.length > 19), 20, 400000, 100000);
-const good = jobs.filter((j) => j.best !== null && j.best.length <= 18);
-tier(good, 17, 400000, 900000);
-tier(good.filter((j) => j.best !== null && j.best.length <= 17), 16, 400000, 900000);
-tier(jobs.filter((j) => j.best === null), 22, 400000, 100000);
+// anytime: a cheap default answer first, then march the target down one step at a time.
+tier(jobs, 21, 1000000, 300000);
+{
+  const ANY_PER = 3000000;
+  for (const job of jobs) {
+    if (job.best === null) continue;
+    let guard = 0;
+    while (guard++ < 8) {
+      const target = job.best.length - 1;
+      if (target < 12) break;
+      if (pool.nodes < MIN_TIER_NODES) break;
+      const cap = Math.min(ANY_PER, pool.nodes);
+      const srch = new Search();
+      srch.nodeMax = cap;
+      let answer: unknown = null;
+      try { answer = srch.solution(job.text, target, 400000, 0, 0); } catch { answer = null; }
+      pool.nodes = Math.max(0, pool.nodes - srch.nodes);
+      pool.probes = Math.max(0, pool.probes - srch.probe);
+      const before = job.best.length;
+      consider(job, answer);
+      if (job.best.length >= before) break;   // 没降就止损，换下一例
+    }
+  }
+}
+tier(jobs.filter((j) => j.best === null), 22, 400000, 300000);
 /**
  * The deep layer: the ladder leaves the hardest cubes at 18-21 moves, and the wall still has most of its 60 seconds
  * unspent. The three worst instances each get one targeted search for one move fewer, out of a pool of its own, so a
